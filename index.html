@@ -28,7 +28,30 @@ button{font:inherit;color:inherit;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-top:10px}
 .e{font-size:30px;background:var(--card);border:1px solid var(--line);border-radius:12px;height:52px;line-height:1;padding:0}
 .e:active{transform:scale(.9);border-color:var(--acc)}
-.e canvas{width:40px;height:40px;display:block;margin:auto}.pv{display:none;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:10px}.pv img{width:84px;height:84px;object-fit:contain}a.btn{text-decoration:none;display:inline-block}input[type=color]{width:38px;height:34px;border:0;padding:0;background:none}
+.e canvas{width:40px;height:40px;display:block;margin:auto}.pv{display:none;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:0;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;box-shadow:0 8px 30px rgba(0,0,0,.25)}.pv img{width:112px;height:96px;object-fit:contain}a.btn{text-decoration:none;display:inline-block}input[type=color]{width:38px;height:34px;border:0;padding:0;background:none}
+.grid.ag{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}.ac{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 4px;text-align:center}.stage{position:relative;width:96px;height:80px;margin:0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden}.em{font-size:54px;line-height:1;display:inline-block}.lb{font-size:13px;color:var(--mut)}.fx{position:absolute;font-size:15px;pointer-events:none;opacity:0;animation-duration:1.4s;animation-iteration-count:infinite;animation-timing-function:ease-in}
+.wave{transform-origin:70% 80%;animation:wave 1.6s infinite}.pulse{animation:pulse 1s infinite}.shake{animation:shake .35s infinite}.sob{animation:shake 1s infinite}.flick{transform-origin:50% 100%;animation:flick .5s infinite}.bounce{animation:bounce .6s infinite}.clap{animation:clap .3s infinite}.sway{animation:sway .7s infinite}.look{animation:look 2s infinite}.twinkle{animation:twinkle 1s infinite}
+.spin{animation:spin 2.5s linear infinite}.float{animation:float 2s ease-in-out infinite}.wobble{transform-origin:50% 15%;animation:wobble .7s ease-in-out infinite}.tada{animation:tada 1.4s infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes wobble{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes tada{0%,100%{transform:scale(1) rotate(0)}10%,20%{transform:scale(.9) rotate(-5deg)}30%,50%,70%{transform:scale(1.15) rotate(5deg)}40%,60%{transform:scale(1.15) rotate(-5deg)}80%{transform:scale(1) rotate(0)}}
+.fx.drop{animation-name:drop}.fx.up{animation-name:floatup}.fx.fall{animation-name:fall}.fx.flyL{animation-name:flyL}.fx.flyR{animation-name:flyR}
+@keyframes wave{0%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(18deg)}60%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}15%{transform:scale(1.25)}30%{transform:scale(1)}45%{transform:scale(1.2)}60%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px) rotate(-3deg)}40%{transform:translateX(4px) rotate(3deg)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes flick{0%,100%{transform:scale(1,1) skewX(0)}25%{transform:scale(1.05,.95) skewX(3deg)}50%{transform:scale(.95,1.1) skewX(-3deg)}75%{transform:scale(1.08,1) skewX(2deg)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes clap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.7)}}
+@keyframes sway{0%,100%{transform:rotate(-12deg) translateX(-6px)}50%{transform:rotate(12deg) translateX(6px)}}
+@keyframes look{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@keyframes twinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.2) rotate(15deg)}}
+@keyframes drop{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(36px) scale(1);opacity:0}}
+@keyframes floatup{0%{transform:translateY(14px) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-40px) scale(1.1);opacity:0}}
+@keyframes fall{0%{transform:translateY(-40px);opacity:0}15%{opacity:1}100%{transform:translateY(44px);opacity:.2}}
+@keyframes flyL{0%{transform:translate(0,0);opacity:1}100%{transform:translate(-30px,-12px);opacity:0}}
+@keyframes flyR{0%{transform:translate(0,0);opacity:1}100%{transform:translate(30px,-12px);opacity:0}}
+.wave,.pulse,.sob,.twinkle,.float{animation-duration:1.4s}.flick,.clap{animation-duration:.35s}.bounce,.wobble{animation-duration:.7s}.look,.spin{animation-duration:2.8s}.toast{top:calc(70px + env(safe-area-inset-top,0px));bottom:auto!important;z-index:30}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
 .count{color:var(--mut);font-size:13px;margin-top:8px}
@@ -40,7 +63,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <p class="sub">Tap any emoji to copy it. Pick a skin colour to change people and hands.</p>
 <div class="tray"><input id="tray" placeholder="Your picks appear here…" aria-label="Selected emoji"><button class="btn" id="copyAll">Copy all</button><button class="btn ghost" id="clr">Clear</button></div>
 <div class="row"><b>Skin colour</b><span id="tones" style="display:flex;gap:8px"></span></div>
-<div class='row'><b>Style</b><span id='modes' style='display:flex;gap:6px;flex-wrap:wrap'></span></div><div class='row' id='colrow'><b>Colour</b><span id='cols' style='display:flex;gap:8px;flex-wrap:wrap'></span><input type='color' id='cp' value='#ff3b30' aria-label='Pick any colour'></div><div class='row' id='throw'><b>Thickness</b><input type='range' id='th' min='2' max='12' value='6'></div><div class='pv' id='pv'><img id='pvi' alt=''><div><p style='margin:0 0 8px;color:var(--mut)'>Image copied. If it did not copy, save it from here.</p><a class='btn' id='dl' download='emojia.png'>Download PNG</a></div></div>
+<div class='row'><b>Style</b><span id='modes' style='display:flex;gap:6px;flex-wrap:wrap'></span></div><div class='row' id='colrow'><b>Colour</b><span id='cols' style='display:flex;gap:8px;flex-wrap:wrap'></span><input type='color' id='cp' value='#ff3b30' aria-label='Pick any colour'></div><div class='row' id='throw'><b>Thickness</b><input type='range' id='th' min='2' max='12' value='6'></div><div class='pv' id='pv'><img id='pvi' alt=''><div><p id='pvt' style='margin:0 0 8px;color:var(--mut)'>Image copied. If it did not copy, save it from here.</p><a class='btn' id='dl' download='emojia.png'>Download PNG</a> <button class='btn' id='sh' style='display:none'>Share</button> <button class='btn ghost' id='cl'>Close</button></div></div>
 <div class="tabs" id="tabs"></div>
 <div class="count" id="count"></div>
 <div class="grid" id="grid"></div>
@@ -92,7 +115,7 @@ function renderOld(){
 }
 function tabs(){
  var t=document.getElementById("tabs");t.innerHTML="";
- ["All"].concat(Object.keys(R),"Flags").forEach(function(n){
+ ["Animated","All"].concat(Object.keys(R),"Flags").forEach(function(n){
   var b=document.createElement("button");b.className="tab"+(n===cat?" on":"");b.textContent=n;
   b.onclick=function(){cat=n;tabs();render()};t.appendChild(b);
  });
@@ -138,11 +161,133 @@ function paint(e,s){
  og.putImageData(od,0,0);
  var tt=Math.max(0,(thick-2)/3)*s/256;return tt>0?grow(o,tt,s):o;
 }
-function render(){var list=cat==='All'?all():build(cat),g=document.getElementById('grid'),my=++tok,i=0;g.innerHTML='';document.getElementById('count').textContent=list.length+' emoji';
+function render(){clearAnim();document.getElementById('grid').className='grid';if(cat==='Animated'){renderAnim();return}var list=cat==='All'?all():build(cat),g=document.getElementById('grid'),my=++tok,i=0;g.innerHTML='';document.getElementById('count').textContent=list.length+' emoji';
 (function step(){if(my!==tok)return;var f=document.createDocumentFragment(),end=Math.min(i+(mode==='orig'?400:50),list.length);for(;i<end;i++){var x=list[i],base=x.replace(/\uFE0F/g,'');if(tone&&reB.test(base)&&base.length<=2)x=base+MODS[tone];var b=document.createElement('button');b.className='e';b.setAttribute('data-e',x);b.setAttribute('aria-label','Copy emoji');if(mode==='orig')b.textContent=x;else b.appendChild(paint(x,72));f.appendChild(b)}g.appendChild(f);if(i<list.length)setTimeout(step,0)})()}
+var TM=[];
+function clearAnim(){TM.forEach(clearInterval);TM=[]}
+function many(c,a,n,top,l0,l1){var r=[];for(var i=0;i<n;i++)r.push([c,l0+(l1-l0)*(n===1?.5:i/(n-1)),top,a,i*.35]);return r}
+var ANIM=[
+['Wave','👋',['👋'],'wave'],
+['Crying','😭',['😭'],'sob',[['💧',33,52,'drop',0],['💧',33,52,'drop',.7],['💧',67,52,'drop',.35],['💧',67,52,'drop',1.05]]],
+['Wink','😉',['😀','😀','😀','😀','😀','😉','😉'],'',[],400],
+['Laughing','😂',['😂'],'shake',[['💧',24,45,'flyL',0],['💧',76,45,'flyR',0],['💧',24,45,'flyL',.5],['💧',76,45,'flyR',.5]]],
+['Heartbeat','❤️',['❤️'],'pulse'],
+['Fire','🔥',['🔥'],'flick'],
+['Sleeping','😴',['😴'],'',many('💤','up',2,40,55,75)],
+['In love','🥰',['🥰'],'bounce',many('❤️','up',4,40,12,80)],
+['Kiss','😘',['😘','😗'],'',many('❤️','up',3,40,60,85),700],
+['Angry','😡',['😡'],'shake'],
+['Star-struck','🤩',['🤩'],'twinkle',many('✨','up',4,40,10,82)],
+['Clap','👏',['👏'],'clap'],
+['Party','🥳',['🥳'],'bounce',many('🎊','fall',5,10,8,86)],
+['Scared','😱',['😱'],'shake'],
+['Peekaboo','🙈',['🙈','🐵'],'',[],700],
+['Dance','💃',['💃'],'sway'],
+['Rain','🌧️',['🌧️'],'',many('💧','fall',5,30,15,80)],
+['Eyes','👀',['👀'],'look'],
+['Cold','🥶',['🥶'],'shake'],
+['Thumbs up','👍',['👍'],'pulse'],
+['Victory','✌️',['✌️'],'wobble'],
+['Strong','💪',['💪'],'pulse'],
+['Sad','😢',['😢'],'sob',[['💧',33,52,'drop',0],['💧',67,52,'drop',.6]]],
+['Nervous','😅',['😅'],'wobble',[['💧',76,22,'drop',0]]],
+['Mind blown','🤯',['🤯','🤯','🤯','💥'],'shake',[],700],
+['Thinking','🤔',['🤔'],'wobble'],
+['Cool','😎',['😎'],'float'],
+['Yawn','🥱',['🥱','😪'],'',many('💤','up',2,40,55,75),700],
+['Sneeze','🤧',['🤧'],'shake',[['💦',70,55,'flyR',0],['💦',70,55,'flyR',.5]]],
+['Ghost','👻',['👻'],'float'],
+['Skull','💀',['💀'],'wobble'],
+['Robot','🤖',['🤖'],'look'],
+['Unicorn','🦄',['🦄'],'bounce',many('✨','up',4,40,10,82)],
+['Cat','😺',['😺','😸'],'bounce',[],700],
+['Dog','🐶',['🐶'],'wobble'],
+['Butterfly','🦋',['🦋'],'float'],
+['Fish','🐟',['🐟'],'sway'],
+['Bee','🐝',['🐝'],'look'],
+['Sun','☀️',['☀️'],'spin'],
+['Earth','🌍',['🌍'],'spin'],
+['Moon','🌙',['🌙'],'float',many('✨','up',3,40,15,80)],
+['Snowman','☃️',['☃️'],'wobble',many('❄️','fall',5,10,8,86)],
+['Lightning','⚡',['⚡'],'flick'],
+['Rainbow','🌈',['🌈'],'pulse'],
+['Blossom','🌸',['🌸'],'sway',many('🌸','fall',4,10,10,85)],
+['Balloon','🎈',['🎈'],'float'],
+['Gift','🎁',['🎁'],'tada'],
+['Hundred','💯',['💯'],'tada'],
+['Money','🤑',['🤑'],'bounce',many('💵','fall',5,10,8,86)],
+['Rocket','🚀',['🚀'],'shake',many('💨','fall',2,55,40,60)],
+['Car','🚗',['🚗'],'shake',[['💨',20,60,'flyL',0],['💨',20,60,'flyL',.6]]],
+['Alarm','⏰',['⏰'],'shake'],
+['Bell','🔔',['🔔'],'wobble'],
+['Coffee','☕',['☕'],'float',many('💨','up',2,30,40,60)],
+['Pizza','🍕',['🍕'],'wobble'],
+['Popcorn','🍿',['🍿'],'bounce'],
+['Broken heart','💔',['❤️','❤️','❤️','💔'],'pulse',[],700],
+['Sparkle heart','💖',['💖'],'pulse',many('❤️','up',3,40,20,80)]
+];
+function renderAnim(){tok++;var g=document.getElementById('grid');g.className='grid ag';g.innerHTML='';document.getElementById('count').textContent=ANIM.length+' moving emoji. Tap one to copy the emoji.';
+ ANIM.forEach(function(a){var c=document.createElement('button');c.className='ac';c.setAttribute('aria-label','Copy '+a[0]);var st=document.createElement('div');st.className='stage';var em=document.createElement('span');em.className='em '+a[3];em.textContent=a[2][0];st.appendChild(em);
+  (a[4]||[]).forEach(function(f){var s=document.createElement('span');s.className='fx '+f[3];s.textContent=f[0];s.style.left=f[1]+'%';s.style.top=f[2]+'%';s.style.animationDelay=f[4]+'s';st.appendChild(s)});
+  if(a[2].length>1){var k=0;TM.push(setInterval(function(){k=(k+1)%a[2].length;em.textContent=a[2][k]},a[5]||600))}
+  var l=document.createElement('div');l.className='lb';l.textContent=a[0];c.appendChild(st);c.appendChild(l);c.onclick=function(){document.getElementById('tray').value+=a[1];copy(a[1]);makeGif(a)};g.appendChild(c)})}
+function $(i){return document.getElementById(i)}
+var FNT="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+function nr(a){return[a[0],a[1]||0,a[2]||0,a[3]||0,a[4]==null?1:a[4],a[5]==null?1:a[5],a[6]||0]}
+var KF={wave:{d:1.4,o:[.7,.8],k:[[0],[15,0,0,18],[30,0,0,-14],[45,0,0,18],[60,0,0,-10],[75,0,0,10],[100]]},
+pulse:{d:1.4,k:[[0],[15,0,0,0,1.25,1.25],[30],[45,0,0,0,1.2,1.2],[60],[100]]},
+shake:{d:.35,k:[[0],[20,-4,0,-3],[40,4,0,3],[60,-3],[80,3],[100]]},
+flick:{d:.35,o:[.5,1],k:[[0],[25,0,0,0,1.05,.95,3],[50,0,0,0,.95,1.1,-3],[75,0,0,0,1.08,1,2],[100]]},
+bounce:{d:.7,k:[[0],[50,0,-12],[100]]},
+clap:{d:.35,k:[[0],[50,0,0,0,.7,1],[100]]},
+sway:{d:.7,k:[[0,-6,0,-12],[50,6,0,12],[100,-6,0,-12]]},
+look:{d:2.8,k:[[0],[25,-10],[75,10],[100]]},
+twinkle:{d:1.4,k:[[0],[50,0,0,15,1.2,1.2],[100]]},
+spin:{d:2.8,lin:1,k:[[0],[100,0,0,360]]},
+float:{d:1.4,k:[[0],[50,0,-9],[100]]},
+wobble:{d:.7,o:[.5,.15],k:[[0,0,0,-9],[50,0,0,9],[100,0,0,-9]]},
+tada:{d:1.4,k:[[0],[10,0,0,-5,.9,.9],[20,0,0,-5,.9,.9],[30,0,0,5,1.15,1.15],[40,0,0,-5,1.15,1.15],[50,0,0,5,1.15,1.15],[60,0,0,-5,1.15,1.15],[70,0,0,5,1.15,1.15],[80],[100]]}};
+KF.sob={d:1.4,k:KF.shake.k};
+Object.keys(KF).forEach(function(n){KF[n].k=KF[n].k.map(nr)});
+var FX={drop:{tx:[0,0],ty:[0,36],sc:[.6,1],a:.15,oe:0},up:{tx:[0,0],ty:[14,-40],sc:[.6,1.1],a:.2,oe:0},fall:{tx:[0,0],ty:[-40,44],sc:[1,1],a:.15,oe:.2},flyL:{tx:[0,-30],ty:[0,-12],sc:[1,1],a:0,oe:0},flyR:{tx:[0,30],ty:[0,-12],sc:[1,1],a:0,oe:0}};
+function kf(K,t){var p=(t%K.d)/K.d*100,k=K.k,i=0;while(i<k.length-2&&p>=k[i+1][0])i++;var a=k[i],b=k[i+1],u=(p-a[0])/(b[0]-a[0]);if(!K.lin)u=u*u*(3-2*u);return a.map(function(v,j){return v+(b[j]-v)*u})}
+function drawF(x,a,t,S,W,H){
+ var fr=a[2],ms=a[5]||600,s=fr.length>1?fr[Math.floor(t*1000/ms)%fr.length]:fr[0],K=a[3]&&KF[a[3]],z=54*S;
+ x.font=z+'px '+FNT;x.textAlign='center';x.textBaseline='middle';x.save();
+ if(K){var v=kf(K,t),o=K.o||[.5,.5],ox=(o[0]-.5)*z,oy=(o[1]-.5)*z;x.translate(W/2+ox+v[1]*S,H/2+oy+v[2]*S);x.rotate(v[3]*Math.PI/180);x.transform(1,0,Math.tan(v[6]*Math.PI/180),1,0,0);x.scale(v[4],v[5]);x.fillText(s,-ox,-oy+z*.04)}else x.fillText(s,W/2,H/2+z*.04);
+ x.restore();
+ (a[4]||[]).forEach(function(f){var q=FX[f[3]],p=(((t-f[4])%1.4)+1.4)%1.4/1.4,e=p*p,op=q.a>0?(p<q.a?p/q.a:1-(1-q.oe)*(p-q.a)/(1-q.a)):1-(1-q.oe)*p,sc=q.sc[0]+(q.sc[1]-q.sc[0])*e;
+  x.save();x.globalAlpha=Math.max(0,Math.min(1,op));x.translate(f[1]/100*W+7*S+(q.tx[0]+(q.tx[1]-q.tx[0])*e)*S,f[2]/100*H+9*S+(q.ty[0]+(q.ty[1]-q.ty[0])*e)*S);x.scale(sc,sc);x.font=15*S+'px '+FNT;x.textAlign='center';x.textBaseline='middle';x.fillText(f[0],0,0);x.restore()});
+}
+function quant(d){var n=d.length/4,o=new Uint8Array(n);for(var i=0;i<n;i++){var j=i*4;o[i]=d[j+3]<128?252:Math.round(d[j]/51)*42+Math.round(d[j+1]*6/255)*6+Math.round(d[j+2]/51)}return o}
+function lzw(px){var out=[],bb=0,bc=0,cs=9,nx=258,d=new Map();
+ function emit(c){bb|=c<<bc;bc+=cs;while(bc>=8){out.push(bb&255);bb>>>=8;bc-=8}}
+ emit(256);var cur=px[0];
+ for(var i=1;i<px.length;i++){var p=px[i],k=cur*256+p,v=d.get(k);
+  if(v!==undefined){cur=v}else{emit(cur);if(nx<4096){d.set(k,nx);if(nx===(1<<cs)&&cs<12)cs++;nx++}else{emit(256);d.clear();cs=9;nx=258}cur=p}}
+ emit(cur);emit(257);if(bc>0)out.push(bb&255);return out}
+function gif(frames,W,H,cs){var o=[],i;function w(n){o.push(n&255,(n>>8)&255)}
+ 'GIF89a'.split('').forEach(function(c){o.push(c.charCodeAt(0))});
+ w(W);w(H);o.push(247,0,0);
+ for(i=0;i<256;i++){if(i<252)o.push(Math.floor(i/42)*51,Math.round(Math.floor((i%42)/6)*255/6),(i%6)*51);else o.push(0,0,0)}
+ o.push(33,255,11);'NETSCAPE2.0'.split('').forEach(function(c){o.push(c.charCodeAt(0))});o.push(3,1,0,0,0);
+ frames.forEach(function(px){o.push(33,249,4,9);w(cs);o.push(252,0,44);w(0);w(0);w(W);w(H);o.push(0,8);var d=lzw(px);for(var j=0;j<d.length;j+=255){var ch=d.slice(j,j+255);o.push(ch.length);for(var m=0;m<ch.length;m++)o.push(ch[m])}o.push(0)});
+ o.push(59);return new Uint8Array(o)}
+function makeGif(a){
+ $('pv').style.display='flex';$('pvt').textContent='Making the moving GIF...';$('sh').style.display='none';
+ setTimeout(function(){
+  var S=2,W=96*S,H=80*S,T=2.8,N=35,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d',{willReadFrequently:true}),fr=[];
+  for(var i=0;i<N;i++){x.clearRect(0,0,W,H);drawF(x,a,i*T/N,S,W,H);fr.push(quant(x.getImageData(0,0,W,H).data))}
+  var blob=new Blob([gif(fr,W,H,Math.round(T*100/N))],{type:'image/gif'}),u=URL.createObjectURL(blob);
+  $('pvi').src=u;var dl=$('dl');dl.href=u;dl.download=a[0].toLowerCase().replace(/\W+/g,'-')+'.gif';dl.textContent='Download GIF';
+  $('pvt').textContent='Moving '+a[1]+' is ready. If Download does nothing, press and hold the GIF and choose Save image. Share sends it to other apps.';
+  var f=new File([blob],'emoji.gif',{type:'image/gif'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){var sh=$('sh');sh.style.display='inline-block';sh.onclick=function(){navigator.share({files:[f]}).catch(function(){})}}
+ },30)}
+$('cl').onclick=function(){$('pv').style.display='none'};
 function copyImg(e){
  var c=paint(e,384),u=c.toDataURL('image/png');
- document.getElementById('pvi').src=u;document.getElementById('dl').href=u;document.getElementById('pv').style.display='flex';
+ document.getElementById('pvi').src=u;document.getElementById('dl').href=u;document.getElementById('dl').download='emojia.png';document.getElementById('dl').textContent='Download PNG';document.getElementById('sh').style.display='none';document.getElementById('pvt').textContent='Image copied. If it did not copy, save it from here.';document.getElementById('pv').style.display='flex';
  var ok=function(){toast('Image copied')},no=function(){toast('Save it from the preview below')};
  try{navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(function(r){c.toBlob(r)})})]).then(ok,no)}catch(er){no()}
 }
