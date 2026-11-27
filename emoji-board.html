@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Emojia.com – tap to copy emoji</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1c1c1a;--card:#fff;--line:#e4e4de;--acc:#6a4cff;--mut:#74746c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141416;--fg:#f2f2ee;--card:#1e1e22;--line:#33333a;--acc:#9a85ff;--mut:#9a9a92}}
+:root[data-theme="dark"]{--bg:#141416;--fg:#f2f2ee;--card:#1e1e22;--line:#33333a;--acc:#9a85ff;--mut:#9a9a92}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+h1{margin:4px 0;font-size:26px}
+p.sub{margin:0 0 14px;color:var(--mut)}
+.tray{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.tray input{flex:1;min-width:0;border:0;background:transparent;color:var(--fg);font-size:24px;outline:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--mut);border:1px solid var(--line)}
+.row{display:flex;gap:8px;align-items:center;margin:14px 0 8px;flex-wrap:wrap}
+.row b{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.tone{width:34px;height:34px;border-radius:50%;border:3px solid transparent;font-size:0;cursor:pointer;box-shadow:0 0 0 1px var(--line)}
+.tone.on{border-color:var(--acc)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.tab{white-space:nowrap;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-top:10px}
+.e{font-size:30px;background:var(--card);border:1px solid var(--line);border-radius:12px;height:52px;line-height:1;padding:0}
+.e:active{transform:scale(.9);border-color:var(--acc)}
+.e canvas{width:40px;height:40px;display:block;margin:auto}.pv{display:none;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:10px}.pv img{width:84px;height:84px;object-fit:contain}a.btn{text-decoration:none;display:inline-block}input[type=color]{width:38px;height:34px;border:0;padding:0;background:none}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.count{color:var(--mut);font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>😀 Emojia.com</h1>
+<p class="sub">Tap any emoji to copy it. Pick a skin colour to change people and hands.</p>
+<div class="tray"><input id="tray" placeholder="Your picks appear here…" aria-label="Selected emoji"><button class="btn" id="copyAll">Copy all</button><button class="btn ghost" id="clr">Clear</button></div>
+<div class="row"><b>Skin colour</b><span id="tones" style="display:flex;gap:8px"></span></div>
+<div class='row'><b>Style</b><span id='modes' style='display:flex;gap:6px;flex-wrap:wrap'></span></div><div class='row' id='colrow'><b>Colour</b><span id='cols' style='display:flex;gap:8px;flex-wrap:wrap'></span><input type='color' id='cp' value='#ff3b30' aria-label='Pick any colour'></div><div class='row' id='throw'><b>Thickness</b><input type='range' id='th' min='2' max='12' value='6'></div><div class='pv' id='pv'><img id='pvi' alt=''><div><p style='margin:0 0 8px;color:var(--mut)'>Image copied. If it did not copy, save it from here.</p><a class='btn' id='dl' download='emojia.png'>Download PNG</a></div></div>
+<div class="tabs" id="tabs"></div>
+<div class="count" id="count"></div>
+<div class="grid" id="grid"></div>
+</div>
+<div class="toast" id="toast">Copied!</div>
+<script>
+var R={
+"Faces":[[0x1F600,0x1F644],[0x1F910,0x1F917],[0x1F920,0x1F925],[0x1F927,0x1F92F],[0x1F970,0x1F97A],[0x1F9D0,0x1F9D0]],
+"People & Hands":[[0x1F440,0x1F450],[0x1F466,0x1F478],[0x1F645,0x1F64F],[0x1F90C,0x1F90F],[0x1F918,0x1F91F],[0x1F926,0x1F926],[0x1F930,0x1F93E],[0x1F9D1,0x1F9DD],[0x1F574,0x1F57A],[0x1F6B4,0x1F6B6],[0x1F6C0,0x1F6C0]],
+"Animals & Nature":[[0x1F400,0x1F43F],[0x1F330,0x1F344],[0x1F980,0x1F9AE],[0x1F990,0x1F9A2],[0x1F300,0x1F32C]],
+"Food":[[0x1F345,0x1F37F],[0x1F950,0x1F96F],[0x1F9C0,0x1F9CB]],
+"Activities":[[0x26BD,0x26BE],[0x1F383,0x1F393],[0x1F3A0,0x1F3CA],[0x1F3CF,0x1F3D3],[0x1F93A,0x1F94F]],
+"Travel":[[0x1F680,0x1F6C5],[0x1F3D4,0x1F3DF],[0x1F3E0,0x1F3F0],[0x1F30D,0x1F30F]],
+"Objects":[[0x231A,0x231B],[0x23E9,0x23F3],[0x1F4A1,0x1F4FF],[0x1F500,0x1F53D],[0x1F5A5,0x1F5FF],[0x1F9E2,0x1F9FF]],
+"Colours":[[0x1F493,0x1F49F],[0x1F90D,0x1F90E],[0x1F9E1,0x1F9E1],[0x1F534,0x1F535],[0x1F7E0,0x1F7EB],[0x1F308,0x1F308],[0x2B50,0x2B50],[0x2728,0x2728]],
+"Symbols":[[0x2600,0x26FF],[0x2700,0x27BF],[0x2B1B,0x2B1C],[0x1F5A4,0x1F5A4]]
+};
+var TONES=["#ffcc33","#f7dcc4","#e8be98","#c68e5f","#8d5a37","#4a2f1c"],MODS=["","\u{1F3FB}","\u{1F3FC}","\u{1F3FD}","\u{1F3FE}","\u{1F3FF}"];
+var tone=0,cat="All",cache={};
+var reP=/\p{Emoji_Presentation}/u,reE=/\p{Emoji}/u,reB=/\p{Emoji_Modifier_Base}/u;
+function build(name){
+ if(cache[name])return cache[name];
+ var out=[];
+ if(name==="Flags"){
+  var dn;try{dn=new Intl.DisplayNames(["en"],{type:"region"})}catch(e){}
+  for(var a=0;a<26;a++)for(var b=0;b<26;b++){
+   var c=String.fromCharCode(65+a,65+b);
+   try{if(dn&&dn.of(c)!==c)out.push(String.fromCodePoint(0x1F1E6+a,0x1F1E6+b))}catch(e){}
+  }
+ }else{
+  R[name].forEach(function(r){for(var cp=r[0];cp<=r[1];cp++){
+   var ch=String.fromCodePoint(cp);
+   if(reP.test(ch))out.push(ch);else if(reE.test(ch))out.push(ch+"\uFE0F");
+  }});
+ }
+ return cache[name]=out;
+}
+function all(){var s=[];Object.keys(R).concat("Flags").forEach(function(k){s=s.concat(build(k))});return s}
+function renderOld(){
+ var list=cat==="All"?all():build(cat);
+ var g=document.getElementById("grid"),h="";
+ list.forEach(function(e){
+  var base=e.replace("\uFE0F",""),x=e;
+  if(tone&&reB.test(base)&&base.length<=2)x=base+MODS[tone];
+  h+='<button class="e" data-e="'+x+'" aria-label="Copy emoji">'+x+'</button>';
+ });
+ g.innerHTML=h;
+ document.getElementById("count").textContent=list.length+" emoji";
+}
+function tabs(){
+ var t=document.getElementById("tabs");t.innerHTML="";
+ ["All"].concat(Object.keys(R),"Flags").forEach(function(n){
+  var b=document.createElement("button");b.className="tab"+(n===cat?" on":"");b.textContent=n;
+  b.onclick=function(){cat=n;tabs();render()};t.appendChild(b);
+ });
+}
+function tonesUI(){
+ var t=document.getElementById("tones");t.innerHTML="";
+ TONES.forEach(function(c,i){
+  var b=document.createElement("button");b.className="tone"+(i===tone?" on":"");b.style.background=c;b.textContent="Tone "+i;b.title="Skin colour "+(i+1);
+  b.onclick=function(){tone=i;tonesUI();render()};t.appendChild(b);
+ });
+}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("show")},1200)}
+function copy(s){
+ var done=function(){toast("Copied "+s)};
+ var fb=function(){var a=document.createElement("textarea");a.value=s;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(a);done()};
+ try{navigator.clipboard.writeText(s).then(done,fb)}catch(e){fb()}
+}
+document.getElementById("grid").addEventListener("click",function(ev){
+ var b=ev.target.closest(".e");if(!b)return;
+ var e=b.getAttribute("data-e");if(mode!=='orig'){copyImg(e);return}document.getElementById("tray").value+=e;copy(e);
+});
+document.getElementById("copyAll").onclick=function(){var v=document.getElementById("tray").value;if(v)copy(v);else toast("Pick some emoji first")};
+document.getElementById("clr").onclick=function(){document.getElementById("tray").value=""};
+var mode='orig',col='#ff3b30',thick=6,tok=0;
+var MODES=[['orig','Original'],['tint','Colour tint'],['border','Border only'],['line','Line art']];
+var COLS=['#ff3b30','#ff9500','#ffcc00','#34c759','#00c7be','#32ade6','#007aff','#5856d6','#af52de','#ff2d92','#a2845e','#8e8e93','#ffffff','#000000','#ffb3ba','#ffd6a5','#fdffb6','#caffbf','#b5ead7','#9bf6ff','#a0c4ff','#bdb2ff','#ffc6ff','#e8d5c4','#d9d9d9','#fff1e6'];
+function hex(h){return[1,3,5].map(function(i){return parseInt(h.substr(i,2),16)})}
+function mk(s){var c=document.createElement('canvas');c.width=c.height=s;return c}
+function grow(src,t,s){var o=mk(s),g=o.getContext('2d');for(var a=0;a<6.3;a+=.52)g.drawImage(src,Math.cos(a)*t,Math.sin(a)*t);g.drawImage(src,0,0);return o}
+function sob(V,w,i){var gx=-V[i-w-1]-2*V[i-1]-V[i+w-1]+V[i-w+1]+2*V[i+1]+V[i+w+1],gy=-V[i-w-1]-2*V[i-w]-V[i-w+1]+V[i+w-1]+2*V[i+w]+V[i+w+1];return Math.sqrt(gx*gx+gy*gy)}
+function paint(e,s){
+ var c=mk(s),x=c.getContext('2d',{willReadFrequently:true});
+ x.font=Math.round(s*.78)+"px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";x.textAlign='center';x.textBaseline='middle';x.fillText(e,s/2,s*.54);
+ if(mode==='orig')return c;
+ var t=thick*s/256,rgb=hex(col),o,og,i;
+ if(mode==='border'){var sl=mk(s),g=sl.getContext('2d');g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,s,s);o=grow(sl,t,s);og=o.getContext('2d');og.globalCompositeOperation='destination-out';og.drawImage(c,0,0);return o}
+ var d=x.getImageData(0,0,s,s),p=d.data,n=s*s;
+ if(mode==='tint'){for(i=0;i<p.length;i+=4){if(p[i+3]){var k=.25+.9*(.3*p[i]+.59*p[i+1]+.11*p[i+2])/255;p[i]=Math.min(255,rgb[0]*k);p[i+1]=Math.min(255,rgb[1]*k);p[i+2]=Math.min(255,rgb[2]*k)}}x.putImageData(d,0,0);return c}
+ var A=new Float32Array(n),L=new Float32Array(n);
+ for(i=0;i<n;i++){A[i]=p[i*4+3];L[i]=(.3*p[i*4]+.59*p[i*4+1]+.11*p[i*4+2])*A[i]/255}
+ o=mk(s);og=o.getContext('2d');var od=og.createImageData(s,s),q=od.data;
+ for(var y=1;y<s-1;y++)for(var xx=1;xx<s-1;xx++){i=y*s+xx;var m=sob(A,s,i)+.7*sob(L,s,i);if(m>120){q[i*4]=rgb[0];q[i*4+1]=rgb[1];q[i*4+2]=rgb[2];q[i*4+3]=Math.min(255,(m-80)*1.5)}}
+ og.putImageData(od,0,0);
+ var tt=Math.max(0,(thick-2)/3)*s/256;return tt>0?grow(o,tt,s):o;
+}
+function render(){var list=cat==='All'?all():build(cat),g=document.getElementById('grid'),my=++tok,i=0;g.innerHTML='';document.getElementById('count').textContent=list.length+' emoji';
+(function step(){if(my!==tok)return;var f=document.createDocumentFragment(),end=Math.min(i+(mode==='orig'?400:50),list.length);for(;i<end;i++){var x=list[i],base=x.replace(/\uFE0F/g,'');if(tone&&reB.test(base)&&base.length<=2)x=base+MODS[tone];var b=document.createElement('button');b.className='e';b.setAttribute('data-e',x);b.setAttribute('aria-label','Copy emoji');if(mode==='orig')b.textContent=x;else b.appendChild(paint(x,72));f.appendChild(b)}g.appendChild(f);if(i<list.length)setTimeout(step,0)})()}
+function copyImg(e){
+ var c=paint(e,384),u=c.toDataURL('image/png');
+ document.getElementById('pvi').src=u;document.getElementById('dl').href=u;document.getElementById('pv').style.display='flex';
+ var ok=function(){toast('Image copied')},no=function(){toast('Save it from the preview below')};
+ try{navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(function(r){c.toBlob(r)})})]).then(ok,no)}catch(er){no()}
+}
+function ctl(){
+ var m=document.getElementById('modes');m.innerHTML='';
+ MODES.forEach(function(v){var b=document.createElement('button');b.className='tab'+(v[0]===mode?' on':'');b.textContent=v[1];b.onclick=function(){mode=v[0];ctl();render()};m.appendChild(b)});
+ var cs=document.getElementById('cols');cs.innerHTML='';
+ COLS.forEach(function(c){var b=document.createElement('button');b.className='tone'+(c===col?' on':'');b.style.background=c;b.title=c;b.textContent=c;b.onclick=function(){col=c;document.getElementById('cp').value=c;ctl();render()};cs.appendChild(b)});
+ document.getElementById('colrow').style.display=mode==='orig'?'none':'flex';
+ document.getElementById('throw').style.display=(mode==='border'||mode==='line')?'flex':'none';
+ if(mode==='orig')document.getElementById('pv').style.display='none';
+}
+document.getElementById('cp').oninput=function(){col=this.value;render()};
+document.getElementById('th').oninput=function(){thick=+this.value;render()};
+tabs();tonesUI();ctl();render();
+</script>
+</body>
+</html>
