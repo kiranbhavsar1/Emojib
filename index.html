@@ -52,6 +52,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes flyL{0%{transform:translate(0,0);opacity:1}100%{transform:translate(-30px,-12px);opacity:0}}
 @keyframes flyR{0%{transform:translate(0,0);opacity:1}100%{transform:translate(30px,-12px);opacity:0}}
 .wave,.pulse,.sob,.twinkle,.float{animation-duration:1.4s}.flick,.clap{animation-duration:.35s}.bounce,.wobble{animation-duration:.7s}.look,.spin{animation-duration:2.8s}.toast{top:calc(70px + env(safe-area-inset-top,0px));bottom:auto!important;z-index:30}
+.grid.hb{display:block}.hbw{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;justify-content:center}.hpv{width:min(280px,86vw);aspect-ratio:1;background:var(--card);border:1px solid var(--line);border-radius:20px}.hct{flex:1;min-width:260px}.hr{margin:0 0 12px}.hr b{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;margin-bottom:6px}.hr button{margin:0 6px 6px 0}.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
 .count{color:var(--mut);font-size:13px;margin-top:8px}
@@ -140,7 +141,7 @@ document.getElementById("grid").addEventListener("click",function(ev){
 document.getElementById("copyAll").onclick=function(){var v=document.getElementById("tray").value;if(v)copy(v);else toast("Pick some emoji first")};
 document.getElementById("clr").onclick=function(){document.getElementById("tray").value=""};
 var mode='orig',col='#ff3b30',thick=6,tok=0;
-var MODES=[['orig','Original'],['tint','Colour tint'],['border','Border only'],['line','Line art']];
+var MODES=[['orig','Original'],['base','Colour only'],['tint','Colour tint'],['border','Border only'],['line','Line art']];
 var COLS=['#ff3b30','#ff9500','#ffcc00','#34c759','#00c7be','#32ade6','#007aff','#5856d6','#af52de','#ff2d92','#a2845e','#8e8e93','#ffffff','#000000','#ffb3ba','#ffd6a5','#fdffb6','#caffbf','#b5ead7','#9bf6ff','#a0c4ff','#bdb2ff','#ffc6ff','#e8d5c4','#d9d9d9','#fff1e6'];
 function hex(h){return[1,3,5].map(function(i){return parseInt(h.substr(i,2),16)})}
 function mk(s){var c=document.createElement('canvas');c.width=c.height=s;return c}
@@ -153,6 +154,20 @@ function paint(e,s){
  var t=thick*s/256,rgb=hex(col),o,og,i;
  if(mode==='border'){var sl=mk(s),g=sl.getContext('2d');g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,s,s);o=grow(sl,t,s);og=o.getContext('2d');og.globalCompositeOperation='destination-out';og.drawImage(c,0,0);return o}
  var d=x.getImageData(0,0,s,s),p=d.data,n=s*s;
+ if(mode==='base'){
+  var hs=function(r,g,b){r/=255;g/=255;b/=255;var mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d2=mx-mn,h=0,sa=0;if(d2){sa=d2/(1-Math.abs(2*l-1));h=mx===r?((g-b)/d2+(g<b?6:0)):mx===g?(b-r)/d2+2:(r-g)/d2+4;h*=60}return[h,sa,l]};
+  var hl2=function(h,sa,l){var cc=(1-Math.abs(2*l-1))*sa,xx=cc*(1-Math.abs((h/60)%2-1)),m=l-cc/2,r=0,g=0,b=0;if(h<60){r=cc;g=xx}else if(h<120){r=xx;g=cc}else if(h<180){g=cc;b=xx}else if(h<240){g=xx;b=cc}else if(h<300){r=xx;b=cc}else{r=cc;b=xx}return[(r+m)*255,(g+m)*255,(b+m)*255]};
+  var hist=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],q,b0=0,best=-1,j;
+  for(i=0;i<p.length;i+=4){if(p[i+3]<200)continue;q=hs(p[i],p[i+1],p[i+2]);if(q[1]>.3&&q[2]>.38&&q[2]<.92)hist[Math.floor(q[0]/15)%24]+=q[1]}
+  for(j=0;j<24;j++){var sm=hist[(j+23)%24]+2*hist[j]+hist[(j+1)%24];if(sm>best){best=sm;b0=j*15+7.5}}
+  var cx=0,sy=0,sS=0,sL=0,cn=0;
+  for(i=0;i<p.length;i+=4){if(p[i+3]<200)continue;q=hs(p[i],p[i+1],p[i+2]);var dd=Math.abs(q[0]-b0);dd=dd>180?360-dd:dd;if(q[1]>.3&&q[2]>.38&&q[2]<.92&&dd<=20){cx+=Math.cos(q[0]*Math.PI/180);sy+=Math.sin(q[0]*Math.PI/180);sS+=q[1];sL+=q[2];cn++}}
+  if(cn<10)return c;
+  var bh=(Math.atan2(sy,cx)*180/Math.PI+360)%360,bS=sS/cn,bL=sL/cn,tq=hs(rgb[0],rgb[1],rgb[2]);
+  for(i=0;i<p.length;i+=4){if(!p[i+3])continue;q=hs(p[i],p[i+1],p[i+2]);var dh=Math.abs(q[0]-bh);dh=dh>180?360-dh:dh;var w=dh<=18?1:dh<=34?(34-dh)/16:0;
+   if(q[2]<.3)w=0;else if(q[2]<.38)w*=(q[2]-.3)/.08;if(q[1]<.15)w=0;else if(q[1]<.3)w*=(q[1]-.15)/.15;
+   if(w>0){var ns=Math.min(1,q[1]*(tq[1]/Math.max(bS,.05))),nl=Math.max(.03,Math.min(.97,q[2]+tq[2]-bL)),nc=hl2(tq[0],ns,nl);p[i]=p[i]*(1-w)+nc[0]*w;p[i+1]=p[i+1]*(1-w)+nc[1]*w;p[i+2]=p[i+2]*(1-w)+nc[2]*w}}
+  x.putImageData(d,0,0);return c}
  if(mode==='tint'){for(i=0;i<p.length;i+=4){if(p[i+3]){var k=.25+.9*(.3*p[i]+.59*p[i+1]+.11*p[i+2])/255;p[i]=Math.min(255,rgb[0]*k);p[i+1]=Math.min(255,rgb[1]*k);p[i+2]=Math.min(255,rgb[2]*k)}}x.putImageData(d,0,0);return c}
  var A=new Float32Array(n),L=new Float32Array(n);
  for(i=0;i<n;i++){A[i]=p[i*4+3];L[i]=(.3*p[i*4]+.59*p[i*4+1]+.11*p[i*4+2])*A[i]/255}
@@ -164,7 +179,7 @@ function paint(e,s){
 function render(){clearAnim();document.getElementById('grid').className='grid';if(cat==='Animated'){renderAnim();return}var list=cat==='All'?all():build(cat),g=document.getElementById('grid'),my=++tok,i=0;g.innerHTML='';document.getElementById('count').textContent=list.length+' emoji';
 (function step(){if(my!==tok)return;var f=document.createDocumentFragment(),end=Math.min(i+(mode==='orig'?400:50),list.length);for(;i<end;i++){var x=list[i],base=x.replace(/\uFE0F/g,'');if(tone&&reB.test(base)&&base.length<=2)x=base+MODS[tone];var b=document.createElement('button');b.className='e';b.setAttribute('data-e',x);b.setAttribute('aria-label','Copy emoji');if(mode==='orig')b.textContent=x;else b.appendChild(paint(x,72));f.appendChild(b)}g.appendChild(f);if(i<list.length)setTimeout(step,0)})()}
 var TM=[];
-function clearAnim(){TM.forEach(clearInterval);TM=[]}
+function clearAnim(){TM.forEach(clearInterval);TM=[];cancelAnimationFrame(HA)}
 function many(c,a,n,top,l0,l1){var r=[];for(var i=0;i<n;i++)r.push([c,l0+(l1-l0)*(n===1?.5:i/(n-1)),top,a,i*.35]);return r}
 var ANIM=[
 ['Wave','👋',['👋'],'wave'],
@@ -285,6 +300,105 @@ function makeGif(a){
   if(navigator.canShare&&navigator.canShare({files:[f]})){var sh=$('sh');sh.style.display='inline-block';sh.onclick=function(){navigator.share({files:[f]}).catch(function(){})}}
  },30)}
 $('cl').onclick=function(){$('pv').style.display='none'};
+var SK=['#ffe0c2','#f5c9a0','#e2a977','#c58a5a','#8d5a3b','#5c3a28'],HC=['#1b1b1b','#4a2c17','#7b4a26','#e0b040','#b5482b','#a8a8a8','#d94f9b','#3b6fe0'],H={t:'boy',e:'smile',s:1,h:1,b:false};
+var EX=[['smile','🙂'],['laugh','😄'],['wink','😉'],['cry','😢'],['surprise','😮'],['angry','😠'],['sleepy','😴']];
+var HR={boy:'M47 94C40 40 72 20 100 20C130 20 162 40 153 94C150 76 142 64 124 60C112 70 84 70 76 62C62 68 52 80 47 94Z',man:'M48 90C46 44 74 26 100 26C128 26 154 44 152 90C148 72 138 62 120 58C100 66 80 64 70 58C60 64 52 76 48 90Z',girl:'M47 92C42 40 72 22 100 22C130 22 160 40 153 92C146 70 128 60 104 62C84 64 60 70 47 92Z',woman:'M47 94C40 38 72 20 100 20C132 20 162 38 153 94C146 66 120 52 92 62C72 68 56 78 47 94Z'};
+var BR={smile:['M64 82Q76 76 88 82','M112 82Q124 76 136 82'],laugh:['M64 80Q76 72 88 80','M112 80Q124 72 136 80'],wink:['M64 82Q76 76 88 82','M112 82Q124 76 136 82'],cry:['M64 88L88 78','M112 78L136 88'],surprise:['M64 74Q76 66 88 74','M112 74Q124 66 136 74'],angry:['M62 74L88 86','M138 74L112 86'],sleepy:['M64 84Q76 82 88 84','M112 84Q124 82 136 84']};
+var EM={smile:['o','o'],laugh:['up','up'],wink:['o','up'],cry:['o','o'],surprise:['o','o'],angry:['o','o'],sleepy:['down','down']};
+function shade(h,f){var n=parseInt(h.slice(1),16);return 'rgb('+Math.round((n>>16)*f)+','+Math.round(((n>>8)&255)*f)+','+Math.round((n&255)*f)+')'}
+function faceOld(s,px){
+ var sk=SK[s.s],sd=shade(sk,.86),hc=HC[s.h],t=s.t,fem=t==='girl'||t==='woman',e=s.e,o='',ey=e==='surprise'?95:97,ink='#2b1a12',lip=fem?'#d9435f':'#b5453f',m=EM[e],br=BR[e];
+ var eye=function(x,md,r){r=r||8;if(md==='up')return `<path d='M${x-11} ${ey+2}Q${x} ${ey-10} ${x+11} ${ey+2}' stroke='${ink}' stroke-width='3.5' fill='none' stroke-linecap='round'/>`;if(md==='down')return `<path d='M${x-11} ${ey}Q${x} ${ey+9} ${x+11} ${ey}' stroke='${ink}' stroke-width='3.5' fill='none' stroke-linecap='round'/>`;return `<ellipse cx='${x}' cy='${ey}' rx='11' ry='${r}' fill='#fff' stroke='${sd}'/><circle cx='${x}' cy='${ey+1}' r='${r-2.5}' fill='#5a3520'/><circle cx='${x}' cy='${ey+1}' r='2.6' fill='#111'/><circle cx='${x+2.5}' cy='${ey-1.5}' r='1.6' fill='#fff'/>`};
+ var MO={smile:`<path d='M82 138Q100 154 118 138' stroke='${lip}' stroke-width='3.5' fill='none' stroke-linecap='round'/>`,laugh:`<path d='M76 134Q100 172 124 134Z' fill='#7a1f2b'/><ellipse cx='100' cy='148' rx='12' ry='5' fill='#e8667a'/><path d='M78 135Q100 145 122 135L121 140Q100 150 79 140Z' fill='#fff'/>`,wink:`<path d='M84 138Q104 156 120 134' stroke='${lip}' stroke-width='3.5' fill='none' stroke-linecap='round'/>`,cry:`<path d='M84 150Q100 134 116 150' stroke='${lip}' stroke-width='3.5' fill='none' stroke-linecap='round'/>`,surprise:`<ellipse cx='100' cy='146' rx='9' ry='12' fill='#6b1e2a'/>`,angry:`<rect x='82' y='138' width='36' height='14' rx='5' fill='#fff' stroke='${lip}' stroke-width='3'/><path d='M82 145H118M91 138V152M100 138V152M109 138V152' stroke='#c9c9c9'/>`,sleepy:`<path d='M90 142Q100 148 110 142' stroke='${lip}' stroke-width='3' fill='none' stroke-linecap='round'/>`};
+ if(t==='woman')o+=`<path d='M42 96C38 30 162 30 158 96L168 176C150 190 140 182 136 150L64 150C60 182 50 190 32 176Z' fill='${hc}'/>`;
+ if(t==='girl')o+=`<circle cx='36' cy='104' r='17' fill='${hc}'/><circle cx='164' cy='104' r='17' fill='${hc}'/>`;
+ o+=`<path d='M24 200C24 176 62 166 100 166C138 166 176 176 176 200Z' fill='${fem?'#e86a9a':'#3f7fd9'}'/><rect x='86' y='146' width='28' height='28' rx='8' fill='${sd}'/>`;
+ o+=`<ellipse cx='47' cy='102' rx='8' ry='13' fill='${sd}'/><ellipse cx='153' cy='102' rx='8' ry='13' fill='${sd}'/><path d='M50 92C50 52 76 36 100 36C124 36 150 52 150 92C150 130 130 162 100 166C70 162 50 130 50 92Z' fill='${sk}'/>`;
+ o+=`<path d='M54 108Q58 138 80 154' stroke='${sd}' stroke-width='4' fill='none' stroke-linecap='round' opacity='.45'/><path d='M146 108Q142 138 120 154' stroke='${sd}' stroke-width='4' fill='none' stroke-linecap='round' opacity='.45'/>`;
+ if(s.b&&!fem)o+=`<path d='M50 104C50 148 72 176 100 176C128 176 150 148 150 104C146 124 136 130 124 128Q100 116 76 128C64 130 54 124 50 104Z' fill='${hc}'/><ellipse cx='100' cy='146' rx='21' ry='12' fill='${sk}'/><path d='M76 130Q100 118 124 130Q112 138 100 132Q88 138 76 130Z' fill='${hc}'/>`;
+ var r=e==='surprise'?10:8;
+ o+=eye(76,m[0],r)+eye(124,m[1],r);
+ if(fem)o+=`<path d='M65 92L59 87M135 92L141 87' stroke='${ink}' stroke-width='2.5' stroke-linecap='round'/>`;
+ o+=`<path d='${br[0]}' stroke='${shade(hc,.8)}' stroke-width='4.5' fill='none' stroke-linecap='round'/><path d='${br[1]}' stroke='${shade(hc,.8)}' stroke-width='4.5' fill='none' stroke-linecap='round'/>`;
+ o+=`<path d='M96 116Q100 122 104 116' stroke='${shade(sk,.7)}' stroke-width='2.5' fill='none' stroke-linecap='round'/>`+MO[e];
+ if(e==='cry')o+=`<path d='M68 106C63 118 63 126 68 130C73 126 73 118 68 106Z' fill='#6ec6ff'/><path d='M132 106C127 118 127 126 132 130C137 126 137 118 132 106Z' fill='#6ec6ff'/>`;
+ o+=`<path d='${HR[t]}' fill='${hc}'/>`;
+ if(t==='girl')o+=`<circle cx='42' cy='92' r='6' fill='#ff5a8a'/><circle cx='158' cy='92' r='6' fill='#ff5a8a'/>`;
+ if(e==='sleepy')o+=`<text x='150' y='52' font-size='24' font-weight='700' fill='#6a7fdb' font-family='sans-serif'>z</text><text x='164' y='34' font-size='16' font-weight='700' fill='#6a7fdb' font-family='sans-serif'>z</text>`;
+ return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' width='${px}' height='${px}'>${o}</svg>`;
+}
+var HA=0,HLT=0;
+function shd(h,f){var n=parseInt(h.slice(1),16),c=function(v){return Math.max(0,Math.min(255,Math.round(v*f)))};return 'rgb('+c(n>>16)+','+c((n>>8)&255)+','+c(n&255)+')'}
+function tri(p,a,b){return p<a||p>b?0:1-Math.abs(p-(a+b)/2)/((b-a)/2)}
+var ST=['M100 22Q70 30 54 70','M100 22Q130 30 148 72','M84 28Q64 44 56 76','M116 28Q138 44 146 76','M100 24Q96 40 90 60','M104 24Q112 40 120 58','M70 32Q60 50 58 70','M132 32Q142 50 144 70'];
+function face(s,px,t){
+ t=t||0;var P=2*Math.PI/3.2,sk=SK[s.s],sl=shd(sk,1.08),sd=shd(sk,.8),sdd=shd(sk,.6),hc=HC[s.h],hd=shd(hc,.7),hl=shd(hc,1.5),tp=s.t,fem=tp==='girl'||tp==='woman',e=s.e,o='';
+ var bp=t%3.2,bl=bp>3?Math.max(0,1-Math.abs(bp-3.1)/.1):0,wk=e==='wink'?Math.min(1,tri(bp,1,1.6)*3):0;
+ var OB={smile:1,laugh:.4,wink:1,cry:.85,surprise:1.25,angry:.6,sleepy:.06}[e],oL=Math.max(.05,OB*(1-bl)),oR=Math.max(.05,OB*(1-Math.max(bl,wk)));
+ var hr=Math.sin(P*t)*1.6+(e==='angry'?Math.sin(P*t*10)*1.5:0),hy=Math.sin(P*t*2)*.8,by=Math.sin(P*t)*1.5,ht='translate(0 '+hy+') rotate('+hr+' 100 160)';
+ var mp={smile:[3,0],laugh:[4,16],wink:[3,0],cry:[-3,2],surprise:[0,9],angry:[-4,8],sleepy:[1,0]}[e],c=mp[0],op=mp[1],y0=141;
+ if(e==='smile'||e==='wink')c+=.8*Math.sin(P*t);if(e==='laugh')op=11+7*Math.sin(P*t*3);if(e==='cry')op=2+1.5*Math.sin(P*t*4);if(e==='surprise')op=9+2*Math.sin(P*t*2);if(e==='angry')op=8+Math.sin(P*t*8);
+ var bw={smile:[0,0],laugh:[-2,0],wink:[0,0],cry:[0,14],surprise:[-7,0],angry:[5,-30],sleepy:[2,0]}[e],bdy=bw[0]-((e==='smile'||e==='wink')?1.2*Math.sin(P*t*2):0),brt=bw[1];
+ o+=`<defs><radialGradient id='sg' cx='50%' cy='38%' r='70%'><stop offset='0' stop-color='${sl}'/><stop offset='.65' stop-color='${sk}'/><stop offset='1' stop-color='${sd}'/></radialGradient><radialGradient id='ig' cx='50%' cy='50%' r='50%'><stop offset='0' stop-color='#2a1a10'/><stop offset='.45' stop-color='#7a4a24'/><stop offset='.85' stop-color='#4b2c16'/><stop offset='1' stop-color='#1d120a'/></radialGradient><linearGradient id='hg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${hl}'/><stop offset='.4' stop-color='${hc}'/><stop offset='1' stop-color='${hd}'/></linearGradient><linearGradient id='lg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${fem?'#b84a62':'#a8584f'}'/><stop offset='1' stop-color='${fem?'#d4687d':'#c47a6a'}'/></linearGradient><filter id='bl' x='-30%' y='-30%' width='160%' height='160%'><feGaussianBlur stdDeviation='2.6'/></filter><clipPath id='mc'><path d='M82 ${y0-c}Q100 ${y0+op*2} 118 ${y0-c}Q100 ${y0-c*.3} 82 ${y0-c}Z'/></clipPath></defs>`;
+ if(tp==='woman')o+=`<g transform='${ht}'><path d='M42 96C38 30 162 30 158 96L168 176C150 190 140 182 136 150L64 150C60 182 50 190 32 176Z' fill='url(#hg)'/></g>`;
+ if(tp==='girl')o+=`<g transform='${ht}'><circle cx='36' cy='106' r='17' fill='url(#hg)'/><circle cx='164' cy='106' r='17' fill='url(#hg)'/></g>`;
+ o+=`<g transform='translate(0 ${by})'><path d='M20 200C20 174 60 164 100 164C140 164 180 174 180 200Z' fill='${fem?'#c9567f':'#2f5fa8'}'/><rect x='86' y='140' width='28' height='32' rx='8' fill='${sd}'/><path d='M80 166L100 190L120 166Z' fill='${sd}'/><path d='M78 150Q100 178 122 150L122 172L78 172Z' fill='#000' opacity='.2' filter='url(#bl)'/></g>`;
+ o+=`<g transform='${ht}'>`;
+ o+=`<ellipse cx='49' cy='104' rx='7' ry='13' fill='${sd}'/><ellipse cx='50' cy='104' rx='3' ry='8' fill='${sdd}' opacity='.5'/><ellipse cx='151' cy='104' rx='7' ry='13' fill='${sd}'/><ellipse cx='150' cy='104' rx='3' ry='8' fill='${sdd}' opacity='.5'/>`;
+ o+=`<path d='M52 90C52 54 74 34 100 34C126 34 148 54 148 90C148 120 140 142 126 156C118 164 108 168 100 168C92 168 82 164 74 156C60 142 52 120 52 90Z' fill='url(#sg)'/>`;
+ if(e==='angry')o+=`<path d='M52 90C52 54 74 34 100 34C126 34 148 54 148 90C148 120 140 142 126 156C118 164 108 168 100 168C92 168 82 164 74 156C60 142 52 120 52 90Z' fill='#ff2a1a' opacity='${.2+.08*Math.sin(P*t*8)}'/>`;
+ o+=`<ellipse cx='60' cy='116' rx='6' ry='24' fill='${sdd}' opacity='.22' filter='url(#bl)'/><ellipse cx='140' cy='116' rx='6' ry='24' fill='${sdd}' opacity='.22' filter='url(#bl)'/><ellipse cx='76' cy='108' rx='12' ry='3' fill='${sdd}' opacity='.18' filter='url(#bl)'/><ellipse cx='124' cy='108' rx='12' ry='3' fill='${sdd}' opacity='.18' filter='url(#bl)'/><ellipse cx='100' cy='161' rx='14' ry='4' fill='${sdd}' opacity='.18' filter='url(#bl)'/>`;
+ if(s.b&&!fem)o+=`<path fill-rule='evenodd' d='M50 104C50 148 72 178 100 178C128 178 150 148 150 104C146 124 136 130 124 128Q100 116 76 128C64 130 54 124 50 104ZM78 143a22 12 0 1 0 44 0a22 12 0 1 0 -44 0Z' fill='url(#hg)'/><path d='M78 133Q100 120 122 133Q112 139 100 134Q88 139 78 133Z' fill='url(#hg)'/>`;
+ var eye=function(x,op2){var d=x<100?-1:1;return `<g transform='translate(${x} 100) scale(1 ${op2}) translate(${-x} -100)'><path d='M${x-13} 100Q${x} 88 ${x+13} 100Q${x} 108 ${x-13} 100Z' fill='#f3eee8'/><circle cx='${x}' cy='99.5' r='5' fill='url(#ig)'/><circle cx='${x}' cy='99.5' r='2.2' fill='#0b0705'/><circle cx='${x+2}' cy='97.8' r='1.4' fill='#fff' opacity='.9'/><path d='M${x-13} 100Q${x} 87 ${x+13} 100' stroke='#1f130c' stroke-width='${fem?3:2.4}' fill='none' stroke-linecap='round'/>${fem?`<path d='M${x+d*13} 100L${x+d*18} 95' stroke='#1f130c' stroke-width='2.2' stroke-linecap='round'/>`:''}</g><path d='M${x-12} 95Q${x} 84 ${x+12} 95' stroke='${sdd}' stroke-width='1.4' fill='none' opacity='.55'/>`};
+ o+=eye(76,oL)+eye(124,oR);
+ var bc=shd(hc,.75);
+ o+=`<g transform='translate(0 ${bdy}) rotate(${-brt} 76 84)'><path d='M62 90Q76 76 91 83L91 88Q76 81 62 90Z' fill='${bc}' opacity='.92'/></g><g transform='translate(0 ${bdy}) rotate(${brt} 124 84)'><path d='M138 90Q124 76 109 83L109 88Q124 81 138 90Z' fill='${bc}' opacity='.92'/></g>`;
+ o+=`<path d='M97 100Q95 116 92 120' stroke='${sdd}' stroke-width='3' fill='none' opacity='.2' filter='url(#bl)'/><path d='M103 100Q105 116 108 120' stroke='${sdd}' stroke-width='3' fill='none' opacity='.2' filter='url(#bl)'/><ellipse cx='100' cy='117' rx='3' ry='2' fill='#fff' opacity='.14'/><path d='M93 121Q100 127 107 121' stroke='${sdd}' stroke-width='2' fill='none' opacity='.7' stroke-linecap='round'/><ellipse cx='95' cy='121' rx='2' ry='1.3' fill='${shd(sk,.4)}' opacity='.75'/><ellipse cx='105' cy='121' rx='2' ry='1.3' fill='${shd(sk,.4)}' opacity='.75'/>`;
+ var opn=`M82 ${y0-c}Q100 ${y0+op*2} 118 ${y0-c}Q100 ${y0-c*.3} 82 ${y0-c}Z`;
+ o+=`<path d='M82 ${y0-c}Q100 ${y0+op*2} 118 ${y0-c}Q100 ${y0+op*2+12} 82 ${y0-c}Z' fill='url(#lg)'/><path d='${opn}' fill='#3a0f18'/>`;
+ if(op>5)o+=`<rect x='80' y='${y0-c-2}' width='40' height='${Math.min(op*.6,9)+2}' fill='#f7f3ee' clip-path='url(#mc)'/>`;
+ if(op>8)o+=`<ellipse cx='100' cy='${y0+op-2}' rx='11' ry='${op*.35}' fill='#d65f73' clip-path='url(#mc)'/>`;
+ o+=`<path d='M82 ${y0-c}Q91 ${133-c*.4} 100 135Q109 ${133-c*.4} 118 ${y0-c}Q100 ${y0-c*.3} 82 ${y0-c}Z' fill='url(#lg)'/><ellipse cx='100' cy='${y0+op+2}' rx='7' ry='1.3' fill='#fff' opacity='.25'/>`;
+ if(e==='cry')[69,131].forEach(function(x,k){var q=((t/1.6)+k*.5)%1,y=108+q*44;o+=`<path d='M${x} 106L${x} ${y}' stroke='#bfe6ff' stroke-width='2.2' opacity='${.55*(1-q*.6)}' stroke-linecap='round'/><ellipse cx='${x}' cy='${y}' rx='2.8' ry='4.2' fill='#7fc8f5' opacity='${1-q*.8}'/>`});
+ o+=`<path d='M54 78Q100 56 146 78L146 70Q100 48 54 70Z' fill='#000' opacity='.1' filter='url(#bl)'/><path d='${HR[tp]}' fill='url(#hg)'/>`+ST.map(function(d,i){return `<path d='${d}' stroke='${i%2?hd:hl}' stroke-width='1.4' fill='none' opacity='.4'/>`}).join('');
+ if(tp==='girl')o+=`<circle cx='42' cy='92' r='6' fill='#ff5a8a'/><circle cx='158' cy='92' r='6' fill='#ff5a8a'/>`;
+ o+=`</g>`;
+ if(e==='angry'){var pu=1+.15*Math.sin(P*t*8);o+=`<g transform='translate(170 40) scale(${pu})' stroke='#e0291f' stroke-width='3.2' fill='none' stroke-linecap='round'><path d='M-10 -10Q-3 -8 -3 -2'/><path d='M10 -10Q3 -8 3 -2'/><path d='M-10 10Q-3 8 -3 2'/><path d='M10 10Q3 8 3 2'/></g>`}
+ if(e==='sleepy')[0,1].forEach(function(k){var q=((t/1.6)+k*.5)%1;o+=`<text x='${148+q*14}' y='${60-q*26}' font-size='${14+q*8}' font-weight='700' fill='#6a7fdb' opacity='${1-q}' font-family='sans-serif'>z</text>`});
+ return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' width='${px}' height='${px}'>${o}</svg>`;
+}
+function hloop(ts){if(cat!=='Human'||!$('hpv'))return;HA=requestAnimationFrame(hloop);if(ts-HLT<45)return;HLT=ts;$('hpv').innerHTML=face(H,'100%',(ts/1000)%3.2)}
+function hgif(){
+ var S=240,N=32,fr=[],i=0,c=mk(S),x=c.getContext('2d',{willReadFrequently:true});
+ $('pvt').textContent='Making the moving face GIF...';$('pv').style.display='flex';$('sh').style.display='none';
+ function fin(){var blob=new Blob([gif(fr,S,S,10)],{type:'image/gif'}),u=URL.createObjectURL(blob);$('pvi').src=u;var dl=$('dl');dl.href=u;dl.download='human-emoji.gif';dl.textContent='Download GIF';$('pvt').textContent='Moving human emoji ready. If Download does nothing, press and hold the GIF and choose Save image.';var f=new File([blob],'human-emoji.gif',{type:'image/gif'});if(navigator.canShare&&navigator.canShare({files:[f]})){var sh=$('sh');sh.style.display='inline-block';sh.onclick=function(){navigator.share({files:[f]}).catch(function(){})}}}
+ (function next(){if(i>=N){fin();return}var img=new Image();img.onload=function(){x.clearRect(0,0,S,S);x.drawImage(img,0,0,S,S);fr.push(quant(x.getImageData(0,0,S,S).data));i++;setTimeout(next,0)};img.onerror=function(){$('pvt').textContent='This browser could not make the GIF.'};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(face(H,S,i*3.2/N))})();
+}
+function hbtn(k,v,l){return `<button class='chip' data-k='${k}' data-v='${v}'>${l}</button>`}
+function hsw(k,l){return l.map(function(c,i){return `<button class='tone' data-k='${k}' data-v='${i}' style='background:${c}' aria-label='${k} ${i}'></button>`}).join('')}
+function hdraw(){
+ if(H.t==='girl'||H.t==='woman')H.b=false;
+ $('hpv').innerHTML=face(H,'100%');
+ $('grid').querySelectorAll('[data-k]').forEach(function(b){var k=b.dataset.k,v=b.dataset.v;b.classList.toggle('on',k==='b'?H.b:String(H[k])===v)});
+ $('hbd').style.display=(H.t==='boy'||H.t==='man')?'block':'none';
+}
+function hsave(){
+ var img=new Image();
+ img.onload=function(){var c=mk(512);c.getContext('2d').drawImage(img,0,0,512,512);var u=c.toDataURL('image/png');
+  $('pvi').src=u;var dl=$('dl');dl.href=u;dl.download='human-emoji.png';dl.textContent='Download PNG';$('sh').style.display='none';
+  $('pvt').textContent='Your human emoji. If Download does nothing, press and hold the picture and choose Save image.';$('pv').style.display='flex';
+  try{navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(function(r){c.toBlob(r)})})]).then(function(){toast('Image copied')},function(){})}catch(er){}
+  c.toBlob(function(b){var f=new File([b],'human-emoji.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){var sh=$('sh');sh.style.display='inline-block';sh.onclick=function(){navigator.share({files:[f]}).catch(function(){})}}});
+ };
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(face(H,512));
+}
+function renderHuman(){
+ tok++;clearAnim();var g=$('grid');g.className='grid hb';
+ g.innerHTML=`<div class='hbw'><div class='hpv' id='hpv'></div><div class='hct'><div class='hr'><b>Person</b>${hbtn('t','boy','Boy')}${hbtn('t','girl','Girl')}${hbtn('t','man','Man')}${hbtn('t','woman','Woman')}</div><div class='hr'><b>Expression</b>${EX.map(function(x){return hbtn('e',x[0],x[1])}).join('')}</div><div class='hr'><b>Skin colour</b>${hsw('s',SK)}</div><div class='hr'><b>Hair colour</b>${hsw('h',HC)}</div><div class='hr' id='hbd'><b>Beard</b>${hbtn('b','1','Beard on or off')}</div><button class='btn' data-a='png'>Save picture</button> <button class='btn' data-a='gif'>Make moving GIF</button></div></div>`;
+ $('count').textContent='A moving human-style face. Pick the look, then save a picture or a moving GIF.';cancelAnimationFrame(HA);HA=requestAnimationFrame(hloop);
+ g.onclick=function(ev){var b=ev.target.closest('[data-k],[data-a]');if(!b)return;if(b.dataset.a){b.dataset.a==='gif'?hgif():hsave();return}var k=b.dataset.k,v=b.dataset.v;if(k==='b')H.b=!H.b;else H[k]=(k==='s'||k==='h')?+v:v;hdraw()};
+ hdraw();
+}
 function copyImg(e){
  var c=paint(e,384),u=c.toDataURL('image/png');
  document.getElementById('pvi').src=u;document.getElementById('dl').href=u;document.getElementById('dl').download='emojia.png';document.getElementById('dl').textContent='Download PNG';document.getElementById('sh').style.display='none';document.getElementById('pvt').textContent='Image copied. If it did not copy, save it from here.';document.getElementById('pv').style.display='flex';
